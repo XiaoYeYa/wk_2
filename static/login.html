@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · MathWeaver</title>
+<style>
+:root{
+  --ink:#1a1a1f; --ink2:#5f5f6b; --ink3:#9b9ba6;
+  --accent:#6d5ae8; --accent2:#8b7cf8; --accent-deep:#5343c4;
+  --btn-bg:#18181b; --btn-fg:#ffffff;
+  --grad-a:#2b2b31; --grad-b:#121215;
+  --ok:#15a37b; --amber:#d99a2b; --err:#dd5a4a;
+  --glass-strong:rgba(255,255,255,.96);
+  --glass-line:rgba(26,26,31,.08); --hair:rgba(26,26,31,.09);
+  --surface:#ffffff; --surface-2:#fafafa;
+  --wash:rgba(26,26,31,.05); --wash-soft:rgba(26,26,31,.035);
+  --accent-soft:rgba(109,90,232,.1);
+  --shadow:0 1px 2px rgba(18,18,23,.04),0 10px 28px -14px rgba(18,18,23,.14);
+  --shadow-lg:0 30px 80px -28px rgba(18,18,23,.34);
+  --sans:"Inter",-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,"SF Mono",Consolas,"Cascadia Mono",monospace;
+}
+[data-theme="dark"]{
+  --ink:#f2f2f4; --ink2:#a9a9b4; --ink3:#68686f;
+  --accent:#8b7cf8; --accent2:#a99dfa; --accent-deep:#c8c0fc;
+  --btn-bg:#f2f2f4; --btn-fg:#121215;
+  --grad-a:#fafafa; --grad-b:#d6d6dc;
+  --ok:#34d39e; --amber:#e3b65c; --err:#ef8273;
+  --glass-strong:rgba(22,22,25,.94);
+  --glass-line:rgba(255,255,255,.08); --hair:rgba(255,255,255,.08);
+  --surface:#19191c; --surface-2:rgba(255,255,255,.04);
+  --wash:rgba(255,255,255,.07); --wash-soft:rgba(255,255,255,.045);
+  --accent-soft:rgba(139,124,248,.16);
+  --shadow:0 12px 40px -14px rgba(0,0,0,.7);
+  --shadow-lg:0 30px 90px -28px rgba(0,0,0,.85);
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:var(--sans);color:var(--ink);font-size:14px;-webkit-font-smoothing:antialiased;
+  display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden}
+#bg{position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(55% 50% at 82% -8%, rgba(109,90,232,.10) 0%, transparent 60%),
+  radial-gradient(60% 55% at 4% 108%, rgba(109,90,232,.07) 0%, transparent 55%),
+  linear-gradient(170deg,#f7f7f5,#f1f1ee)}
+[data-theme="dark"] #bg{background:
+  radial-gradient(55% 50% at 82% -8%, rgba(139,124,248,.12) 0%, transparent 60%),
+  radial-gradient(60% 55% at 4% 108%, rgba(139,124,248,.07) 0%, transparent 55%),
+  linear-gradient(170deg,#0a0a0c,#0c0c0e)}
+#bg::after{content:"";position:absolute;inset:-40%;
+  background:radial-gradient(38% 38% at 50% 50%, rgba(109,90,232,.08), transparent 70%);
+  animation:drift 30s ease-in-out infinite alternate}
+[data-theme="dark"] #bg::after{background:radial-gradient(38% 38% at 50% 50%, rgba(139,124,248,.06), transparent 70%)}
+@keyframes drift{0%{transform:translate(-6%,-4%) scale(1)}100%{transform:translate(8%,6%) scale(1.16)}}
+
+.card{width:min(420px,100%);background:var(--glass-strong);backdrop-filter:blur(24px) saturate(1.4);
+  -webkit-backdrop-filter:blur(24px) saturate(1.4);border:1px solid var(--glass-line);border-radius:22px;
+  box-shadow:var(--shadow-lg);padding:30px 30px 26px;animation:rise .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.brand{display:flex;align-items:center;gap:11px;margin-bottom:6px}
+.brand .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--grad-a),var(--grad-b));
+  display:flex;align-items:center;justify-content:center;color:var(--btn-fg);box-shadow:0 10px 22px -8px rgba(109,90,232,.5)}
+.brand .logo svg{width:22px;height:22px}
+.brand h1{font-size:21px;font-weight:700;letter-spacing:-.02em}
+.brand h1 em{font-style:normal;color:var(--accent-deep)}
+
+.tabs{display:flex;background:var(--wash-soft);border:1px solid var(--hair);border-radius:13px;padding:4px;margin-top:14px;margin-bottom:20px}
+.tabs button{flex:1;border:none;background:none;padding:9px;border-radius:10px;cursor:pointer;font-size:13.5px;
+  color:var(--ink2);font-family:var(--sans);transition:.2s;font-weight:500}
+.tabs button.on{background:var(--surface);color:var(--accent-deep);font-weight:600;box-shadow:0 3px 10px -4px rgba(18,18,23,.3)}
+
+form{display:none;flex-direction:column;gap:13px}
+form.on{display:flex;animation:fade .35s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.field label{display:block;font-size:12px;color:var(--ink2);margin-bottom:6px;font-weight:500}
+.inp{position:relative;display:flex;align-items:center}
+.inp svg{position:absolute;left:12px;width:16px;height:16px;color:var(--ink3);pointer-events:none}
+.inp input{width:100%;padding:11px 12px 11px 38px;border:1px solid var(--hair);border-radius:12px;font-size:14px;
+  background:var(--surface-2);color:var(--ink);outline:none;font-family:var(--sans);transition:border-color .2s,box-shadow .2s}
+.inp input:focus{border-color:var(--accent2);box-shadow:0 0 0 3px var(--accent-soft)}
+.submit{margin-top:6px;padding:12px;border:none;border-radius:13px;cursor:pointer;font-size:14.5px;font-weight:650;
+  color:var(--btn-fg);background:linear-gradient(135deg,var(--grad-a),var(--grad-b));
+  box-shadow:0 10px 24px -10px rgba(18,18,23,.5);transition:transform .16s,opacity .2s}
+.submit:hover{transform:translateY(-1px);opacity:.94}
+.submit:active{transform:translateY(0)}
+.submit:disabled{opacity:.55;cursor:wait;transform:none}
+.msg{font-size:12.5px;line-height:1.5;padding:10px 13px;border-radius:11px;display:none;align-items:center;gap:7px}
+.msg.show{display:flex}
+.msg.err{background:rgba(221,90,74,.12);color:var(--err)}
+.msg.ok{background:rgba(21,163,123,.13);color:var(--ok)}
+.msg svg{width:15px;height:15px;flex:0 0 auto}
+.hint{font-size:11.5px;color:var(--ink3);text-align:center;margin-top:16px;line-height:1.6}
+.foot{display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding-top:16px;border-top:1px solid var(--hair);flex-wrap:wrap;gap:10px}
+.foot a{font-size:12px;color:var(--ink2);text-decoration:none;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.foot a:hover{color:var(--accent-deep)}
+.foot a svg{width:14px;height:14px}
+.langPick{display:flex;align-items:center;gap:4px;font-size:12px}
+.langPick button{border:none;background:none;color:var(--ink3);cursor:pointer;font-family:var(--sans);padding:3px 6px;border-radius:6px;transition:.15s}
+.langPick button.on{color:var(--accent-deep);font-weight:600;background:var(--accent-soft)}
+.langPick span{color:var(--hair);user-select:none}
+
+/* 拼图人机验证 */
+#capMask{position:fixed;inset:0;background:rgba(12,12,16,.42);backdrop-filter:blur(5px);
+  display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+#capMask.show{display:flex;animation:capIn .25s ease both}
+@keyframes capIn{from{opacity:0}to{opacity:1}}
+#capDlg{background:var(--glass-strong);backdrop-filter:blur(20px);border:1px solid var(--glass-line);
+  border-radius:16px;width:min(360px,100%);padding:18px 18px 16px;box-shadow:var(--shadow-lg);
+  animation:capUp .32s cubic-bezier(.22,1,.36,1) both}
+@keyframes capUp{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+#capHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#capHead h3{font-size:15px;font-weight:650;letter-spacing:-.01em}
+#capClose{border:none;background:none;color:var(--ink3);cursor:pointer;font-size:20px;line-height:1;padding:2px 6px;border-radius:6px}
+#capClose:hover{color:var(--ink);background:var(--wash)}
+#capStage{position:relative;width:100%;aspect-ratio:310/155;border-radius:11px;overflow:hidden;
+  background:var(--surface-2);border:1px solid var(--hair);margin-bottom:10px;user-select:none;touch-action:none}
+#capStage canvas{display:block;position:absolute;top:0;left:0;width:100%;height:100%}
+#capPiece{pointer-events:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.28));z-index:2}
+#capSlider{position:relative;height:42px;background:var(--wash-soft);border:1px solid var(--hair);
+  border-radius:11px;overflow:hidden;touch-action:none}
+#capSlider.ok{border-color:rgba(21,163,123,.45);background:rgba(21,163,123,.08)}
+#capSlider.fail{border-color:rgba(221,90,74,.45);animation:capShake .38s ease}
+@keyframes capShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#capFill{position:absolute;left:0;top:0;height:100%;width:0;background:var(--accent-soft);pointer-events:none;transition:width .05s}
+#capSlider.ok #capFill{background:rgba(21,163,123,.18)}
+#capThumb{position:absolute;left:0;top:0;width:42px;height:100%;background:var(--surface);
+  border:1px solid var(--hair);border-radius:10px;cursor:grab;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 8px rgba(0,0,0,.12);touch-action:none;z-index:2;color:var(--accent-deep)}
+#capThumb:active{cursor:grabbing;background:var(--accent-soft)}
+#capThumb svg{width:18px;height:18px}
+#capSlider.ok #capThumb{background:rgba(21,163,123,.15);border-color:rgba(21,163,123,.4);color:var(--ok)}
+#capHint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:var(--ink3);pointer-events:none;padding:0 12px 0 46px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#capSlider.ok #capHint{color:var(--ok);font-weight:600}
+#capSlider.fail #capHint{color:var(--err)}
+#capFoot{display:flex;justify-content:flex-end;margin-top:10px}
+#capRefresh{font-size:12px;padding:6px 12px;border-radius:8px;cursor:pointer;border:1px solid var(--hair);
+  background:var(--surface-2);color:var(--ink2);font-family:var(--sans);display:inline-flex;align-items:center;gap:5px}
+#capRefresh:hover{color:var(--accent-deep);border-color:var(--accent-soft)}
+#capRefresh svg{width:14px;height:14px}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div class="card">
+  <div class="brand">
+    <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5H7l5 7-5 7h10"/></svg></span>
+    <h1>Math<em>Weaver</em></h1>
+  </div>
+
+  <div class="tabs">
+    <button id="tabLogin" class="on" data-i18n="tab_login">Sign in</button>
+    <button id="tabReg" data-i18n="tab_reg">Register</button>
+  </div>
+
+  <div class="msg" id="msg"></div>
+
+  <form id="loginForm" class="on">
+    <div class="field"><label data-i18n="lbl_login_id">Username or email</label>
+      <div class="inp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+        <input id="li_id" autocomplete="username" data-i18n-ph="ph_login_id" placeholder="admin or you@example.com"></div></div>
+    <div class="field"><label data-i18n="lbl_password">Password</label>
+      <div class="inp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+        <input id="li_pw" type="password" autocomplete="current-password" data-i18n-ph="ph_password" placeholder="Enter password"></div></div>
+    <button class="submit" id="loginBtn" type="submit" data-i18n="btn_login">Sign in</button>
+  </form>
+
+  <form id="regForm">
+    <div class="field"><label data-i18n="lbl_username">Username</label>
+      <div class="inp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+        <input id="rg_user" autocomplete="username" data-i18n-ph="ph_username" placeholder="3–32 letters, digits, or . _ -"></div></div>
+    <div class="field"><label data-i18n="lbl_email">Email</label>
+      <div class="inp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.4"/><path d="M4.5 7l7.5 5.5L19.5 7"/></svg>
+        <input id="rg_email" type="email" autocomplete="email" placeholder="you@example.com"></div></div>
+    <div class="field"><label data-i18n="lbl_password">Password</label>
+      <div class="inp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+        <input id="rg_pw" type="password" autocomplete="new-password" data-i18n-ph="ph_pw_min" placeholder="At least 6 characters"></div></div>
+    <div class="field"><label data-i18n="lbl_password2">Confirm password</label>
+      <div class="inp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+        <input id="rg_pw2" type="password" autocomplete="new-password" data-i18n-ph="ph_password2" placeholder="Re-enter password"></div></div>
+    <button class="submit" id="regBtn" type="submit" data-i18n="btn_reg">Register & sign in</button>
+  </form>
+
+  <p class="hint" data-i18n-html="hint">New accounts are <b>students</b> by default. Teacher access must be granted by an admin.</p>
+  <div class="foot">
+    <a id="themeToggle"><span class="ticon"></span><span data-i18n="t_theme">Toggle theme</span></a>
+    <div class="langPick" id="langPick">
+      <button type="button" data-lang="en">English</button><span>·</span><button type="button" data-lang="zh">中文</button>
+    </div>
+  </div>
+</div>
+
+<div id="capMask" aria-hidden="true">
+  <div id="capDlg" role="dialog" aria-modal="true">
+    <div id="capHead">
+      <h3 id="capTitle" data-i18n="cap_title">Verify you're human</h3>
+      <button type="button" id="capClose" aria-label="Close">×</button>
+    </div>
+    <div id="capStage">
+      <canvas id="capBg"></canvas>
+      <canvas id="capPiece"></canvas>
+    </div>
+    <div id="capSlider">
+      <div id="capFill"></div>
+      <span id="capHint" data-i18n="cap_hint">Drag the slider to fit the puzzle piece</span>
+      <div id="capThumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
+    </div>
+    <div id="capFoot">
+      <button type="button" id="capRefresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 13.7-5.7"/><path d="M20 12a8 8 0 0 1-13.7 5.7"/><path d="M17 3.5V8h-4.5M7 20.5V16H11.5"/></svg><span data-i18n="cap_refresh">Refresh</span></button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const TOKEN_KEY='mw_token';
+
+const I18N={
+  zh:{
+    doc_title:'登录 · MathWeaver',
+    tab_login:'登录',tab_reg:'注册',
+    lbl_login_id:'用户名或邮箱',lbl_username:'用户名',lbl_email:'邮箱',
+    lbl_password:'密码',lbl_password2:'确认密码',
+    ph_login_id:'admin 或 you@example.com',ph_password:'输入密码',
+    ph_username:'3-32 位字母/数字/._-',ph_pw_min:'至少 6 位',ph_password2:'再次输入密码',
+    btn_login:'登录',btn_reg:'注册并登录',
+    hint:'新注册用户默认为<b>学生</b>身份。教师权限需由管理员在后台授予。',
+    t_theme:'切换主题',
+    login_ok:'登录成功，正在进入…',login_fail:'登录失败',reg_fail:'注册失败',
+    pw_mismatch:'两次输入的密码不一致',net_err:'网络错误：',
+    cap_title:'安全验证',cap_hint:'拖动滑块，将拼图移至缺口',
+    cap_ok:'验证通过',cap_fail:'位置不对，请重试',cap_refresh:'换一张',
+  },
+  en:{
+    doc_title:'Sign in · MathWeaver',
+    tab_login:'Sign in',tab_reg:'Register',
+    lbl_login_id:'Username or email',lbl_username:'Username',lbl_email:'Email',
+    lbl_password:'Password',lbl_password2:'Confirm password',
+    ph_login_id:'admin or you@example.com',ph_password:'Enter password',
+    ph_username:'3–32 letters, digits, or . _ -',ph_pw_min:'At least 6 characters',ph_password2:'Re-enter password',
+    btn_login:'Sign in',btn_reg:'Register & sign in',
+    hint:'New accounts are <b>students</b> by default. Teacher access must be granted by an admin.',
+    t_theme:'Toggle theme',
+    login_ok:'Signed in — redirecting…',login_fail:'Sign-in failed',reg_fail:'Registration failed',
+    pw_mismatch:'Passwords do not match',net_err:'Network error: ',
+    cap_title:'Security check',cap_hint:'Drag the slider to fit the puzzle piece',
+    cap_ok:'Verified',cap_fail:'Not quite — try again',cap_refresh:'Refresh',
+  },
+};
+let lang=(()=>{const v=localStorage.getItem('mw_lang');return v==='zh'||v==='en'?v:'en'})();
+function EN(){return lang==='en'}
+function t(k){const d=I18N[EN()?'en':'zh'];return k in d?d[k]:(I18N.zh[k]??k)}
+function applyLang(){
+  document.documentElement.lang=EN()?'en':'zh-CN';
+  document.title=t('doc_title');
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{el.innerHTML=t(el.dataset.i18nHtml)});
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder=t(el.dataset.i18nPh)});
+  $('#langPick').querySelectorAll('button').forEach(b=>{
+    b.classList.toggle('on',b.dataset.lang===lang)});
+}
+async function setLang(l){
+  lang=l==='en'?'en':'zh';
+  localStorage.setItem('mw_lang',lang);
+  applyLang();
+  try{
+    const tk=localStorage.getItem(TOKEN_KEY);
+    if(tk)await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},
+      body:JSON.stringify({lang})});
+  }catch(e){}
+}
+$('#langPick').querySelectorAll('button').forEach(b=>{b.onclick=()=>setLang(b.dataset.lang)});
+applyLang();
+
+const ICON={
+  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.4A7.5 7.5 0 1 1 9.6 4a6 6 0 0 0 10.4 10.4z"/></svg>',
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.4M12 19.6V22M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2 12h2.4M19.6 12H22M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg>',
+  err:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16h.01"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>',
+};
+
+/* 主题 */
+function applyTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem('mw_theme',t);
+  $('#themeToggle .ticon').innerHTML=t==='dark'?ICON.sun:ICON.moon}
+applyTheme(localStorage.getItem('mw_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+$('#themeToggle').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+
+/* 已登录则直接进入 */
+(async function(){const tk=localStorage.getItem(TOKEN_KEY);if(!tk)return;
+  try{const r=await fetch('/api/auth/me',{headers:{Authorization:'Bearer '+tk}});
+    if(r.ok)location.replace(next());}catch(e){}})();
+
+function next(){const n=new URLSearchParams(location.search).get('next');
+  return (n&&n.startsWith('/'))?n:'/'}
+
+/* tab 切换 */
+function show(which){const isLogin=which==='login';
+  $('#tabLogin').classList.toggle('on',isLogin);$('#tabReg').classList.toggle('on',!isLogin);
+  $('#loginForm').classList.toggle('on',isLogin);$('#regForm').classList.toggle('on',!isLogin);
+  hideMsg()}
+$('#tabLogin').onclick=()=>show('login');
+$('#tabReg').onclick=()=>show('register');
+
+function msg(type,text){const m=$('#msg');m.className='msg show '+type;m.innerHTML=(type==='err'?ICON.err:ICON.ok)+'<span>'+text+'</span>'}
+function hideMsg(){$('#msg').className='msg'}
+
+/* ----- 拼图滑块验证(纯前端,无需第三方 API) ----- */
+const CAP={W:310,H:155,PW:44,PH:44,PAD:8,TOL:7,thumbW:42,targetX:0,targetY:0,thumbX:0,drag:false,startX:0,startThumb:0,onSuccess:null,verified:false};
+
+function capPiecePath(ctx,x,y,w,h){
+  const tab=w*.2,r=5;
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w*.36,y);
+  ctx.quadraticCurveTo(x+w*.5,y-tab*1.15,x+w*.64,y);
+  ctx.lineTo(x+w-r,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h*.4);
+  ctx.quadraticCurveTo(x+w+tab,y+h*.5,x+w,y+h*.6);
+  ctx.lineTo(x+w,y+h-r);
+  ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);
+  ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath()}
+
+function capDrawPattern(ctx,w,h){
+  const g=ctx.createLinearGradient(0,0,w,h);
+  const h1=210+Math.random()*50,h2=250+Math.random()*40;
+  g.addColorStop(0,`hsl(${h1},42%,68%)`);g.addColorStop(1,`hsl(${h2},48%,52%)`);
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  for(let i=0;i<20;i++){ctx.fillStyle=`hsla(${Math.random()*360},55%,52%,${.12+Math.random()*.22})`;
+    ctx.beginPath();ctx.arc(Math.random()*w,Math.random()*h,6+Math.random()*26,0,Math.PI*2);ctx.fill()}
+  for(let i=0;i<5;i++){ctx.strokeStyle=`rgba(255,255,255,${.07+Math.random()*.14})`;ctx.lineWidth=1+Math.random()*2;
+    ctx.beginPath();ctx.moveTo(Math.random()*w,Math.random()*h);
+    ctx.bezierCurveTo(Math.random()*w,Math.random()*h,Math.random()*w,Math.random()*h,Math.random()*w,Math.random()*h);ctx.stroke()}}
+
+function capStageW(){return $('#capStage').clientWidth||CAP.W}
+function capScale(){return capStageW()/CAP.W}
+
+function capTrackMax(){return $('#capSlider').clientWidth-CAP.thumbW}
+
+function capPieceOffset(){const max=capTrackMax();return CAP.thumbX*(CAP.W-CAP.PW-CAP.PAD*2)/Math.max(1,max)}
+
+function capSyncPiece(){
+  const sc=capScale(),piece=$('#capPiece');
+  piece.style.width=((CAP.PW+CAP.PAD*2)*sc)+'px';
+  piece.style.height=(CAP.H*sc)+'px';
+  piece.style.transform='translateX('+(capPieceOffset()*sc)+'px)'}
+
+function capSetThumb(x){
+  const max=capTrackMax();
+  CAP.thumbX=Math.max(0,Math.min(x,max));
+  $('#capThumb').style.left=CAP.thumbX+'px';
+  $('#capFill').style.width=(CAP.thumbX+CAP.thumbW*.5)+'px';
+  capSyncPiece()}
+
+function capReset(){
+  CAP.verified=false;CAP.drag=false;
+  CAP.targetX=CAP.PAD+20+Math.random()*(CAP.W-CAP.PW-CAP.PAD*2-50);
+  CAP.targetY=CAP.PAD+10+Math.random()*(CAP.H-CAP.PH-CAP.PAD*2-20);
+  const full=document.createElement('canvas');full.width=CAP.W;full.height=CAP.H;
+  capDrawPattern(full.getContext('2d'),CAP.W,CAP.H);
+  const bg=$('#capBg'),piece=$('#capPiece'),dpr=Math.min(2,devicePixelRatio||1);
+  bg.width=CAP.W*dpr;bg.height=CAP.H*dpr;piece.width=(CAP.PW+CAP.PAD*2)*dpr;piece.height=CAP.H*dpr;
+  bg.style.width='100%';bg.style.height='100%';
+  const bgCtx=bg.getContext('2d');bgCtx.scale(dpr,dpr);
+  bgCtx.drawImage(full,0,0);
+  bgCtx.save();capPiecePath(bgCtx,CAP.targetX,CAP.targetY,CAP.PW,CAP.PH);
+  bgCtx.fillStyle='rgba(0,0,0,.52)';bgCtx.fill();
+  bgCtx.globalCompositeOperation='destination-out';bgCtx.fillStyle='#000';bgCtx.fill();bgCtx.restore();
+  bgCtx.save();capPiecePath(bgCtx,CAP.targetX,CAP.targetY,CAP.PW,CAP.PH);
+  bgCtx.strokeStyle='rgba(255,255,255,.5)';bgCtx.lineWidth=1.5;bgCtx.stroke();bgCtx.restore();
+  const pCtx=piece.getContext('2d');pCtx.scale(dpr,dpr);pCtx.clearRect(0,0,CAP.PW+CAP.PAD*2,CAP.H);
+  pCtx.save();capPiecePath(pCtx,CAP.PAD,CAP.targetY,CAP.PW,CAP.PH);pCtx.clip();
+  pCtx.drawImage(full,CAP.PAD-CAP.targetX,0);pCtx.restore();
+  pCtx.save();capPiecePath(pCtx,CAP.PAD,CAP.targetY,CAP.PW,CAP.PH);
+  pCtx.strokeStyle='rgba(255,255,255,.88)';pCtx.lineWidth=1.5;pCtx.stroke();pCtx.restore();
+  $('#capSlider').classList.remove('ok','fail');
+  $('#capHint').textContent=t('cap_hint');capSetThumb(0);capSyncPiece()}
+
+function capVerify(){
+  if(CAP.verified)return;
+  const diff=Math.abs(capPieceOffset()+CAP.PAD-CAP.targetX);
+  if(diff<=CAP.TOL){
+    CAP.verified=true;$('#capSlider').classList.add('ok');
+    $('#capHint').textContent=t('cap_ok');
+    setTimeout(()=>{const fn=CAP.onSuccess;capClose();if(fn)fn()},380);
+  }else{
+    $('#capSlider').classList.add('fail');$('#capHint').textContent=t('cap_fail');
+    setTimeout(capReset,650)}}
+
+function capOpen(onSuccess){
+  CAP.onSuccess=onSuccess;$('#capMask').classList.add('show');$('#capMask').ariaHidden='false';
+  requestAnimationFrame(()=>capReset())}
+
+function capClose(){$('#capMask').classList.remove('show');$('#capMask').ariaHidden='true';CAP.onSuccess=null;CAP.verified=false}
+
+function capRequire(fn){capOpen(fn)}
+
+(function capBind(){
+  const thumb=$('#capThumb'),slider=$('#capSlider');
+  const onDown=e=>{if(CAP.verified)return;CAP.drag=true;CAP.startX=(e.touches?e.touches[0].clientX:e.clientX);CAP.startThumb=CAP.thumbX;e.preventDefault()};
+  const onMove=e=>{if(!CAP.drag||CAP.verified)return;
+    const x=(e.touches?e.touches[0].clientX:e.clientX)-CAP.startX+CAP.startThumb;capSetThumb(x);e.preventDefault()};
+  const onUp=()=>{if(!CAP.drag||CAP.verified)return;CAP.drag=false;capVerify()};
+  thumb.addEventListener('mousedown',onDown);thumb.addEventListener('touchstart',onDown,{passive:false});
+  window.addEventListener('mousemove',onMove);window.addEventListener('touchmove',onMove,{passive:false});
+  window.addEventListener('mouseup',onUp);window.addEventListener('touchend',onUp);
+  $('#capRefresh').onclick=capReset;
+  $('#capClose').onclick=capClose;
+  $('#capMask').addEventListener('mousedown',e=>{if(e.target===$('#capMask'))capClose()});
+  window.addEventListener('resize',()=>{if($('#capMask').classList.contains('show')&&!CAP.verified)capReset()});
+})();
+
+function done(data){localStorage.setItem(TOKEN_KEY,data.token);
+  if(data.user&&data.user.role)localStorage.setItem('mw_role',data.user.role);
+  fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.token},
+    body:JSON.stringify({lang})}).catch(()=>{});
+  msg('ok',t('login_ok'));setTimeout(()=>location.replace(next()),400)}
+
+async function doLogin(){const b=$('#loginBtn');b.disabled=true;hideMsg();
+  try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({identifier:$('#li_id').value.trim(),password:$('#li_pw').value,lang})});
+    const d=await r.json();if(!r.ok){msg('err',d.error||t('login_fail'));b.disabled=false;return}done(d)}
+  catch(err){msg('err',t('net_err')+err.message);b.disabled=false}}
+
+async function doRegister(){const b=$('#regBtn');b.disabled=true;hideMsg();
+  try{const r=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:$('#rg_user').value.trim(),email:$('#rg_email').value.trim(),
+        password:$('#rg_pw').value,lang})});
+    const d=await r.json();if(!r.ok){msg('err',d.error||t('reg_fail'));b.disabled=false;return}done(d)}
+  catch(err){msg('err',t('net_err')+err.message);b.disabled=false}}
+
+$('#loginForm').onsubmit=e=>{e.preventDefault();hideMsg();capRequire(doLogin)};
+
+$('#regForm').onsubmit=e=>{e.preventDefault();
+  const pw=$('#rg_pw').value,pw2=$('#rg_pw2').value;
+  if(pw!==pw2){msg('err',t('pw_mismatch'));return}
+  hideMsg();capRequire(doRegister)};
+
+fetch('/api/settings').then(r=>r.json()).then(s=>{
+  if(s.lang&&(s.lang==='en'||s.lang==='zh')&&s.lang!==lang){lang=s.lang;localStorage.setItem('mw_lang',lang)}
+  applyLang();
+}).catch(()=>applyLang());
+</script>
+</body>
+</html>
